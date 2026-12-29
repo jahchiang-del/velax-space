@@ -27,9 +27,9 @@ Same protocol (`mop/3.0`), same `mop-kernel@3.5.0`, same OS 1.0.0 GSI build line
 
 Installer tests: 7/7 (asset SHA alignment, three-terminal probe, 3-device limit across terminals, dry-run, RTX honest SIMULATED).
 
-## One-click installer (r3)
+## velax.space — one-click installer
 
-`velax-install-1.6.0.zip` — one entry point for all three terminal classes, self-contained (Node.js 22+). Auto-detects the device, picks the right package, verifies SHA-256, then installs / flashes / attests and activates:
+`velax.space` — a single-file Windows executable (PE32+, 84,480 B, sha256 `46b73ae1ad2151b13ed39285ff5f54a94865e97d312c863a0d04dbd9ff507c13`), one entry point for all three terminal classes. It embeds the installer and license kernel, unpacks to `%LOCALAPPDATA%\Velax\installer\1.6.0` and runs (Node.js 22+). Auto-detects the device, picks the right package, verifies SHA-256, then installs / flashes / attests and activates:
 
 | Terminal | What the installer does |
 |---|---|
@@ -39,7 +39,7 @@ Installer tests: 7/7 (asset SHA alignment, three-terminal probe, 3-device limit 
 
 GitHub Releases first, `dl.velax.space` fallback, SHA-256 + size enforced. Retail licensing lives in `mop-kernel/src/license.js`: HMAC-signed keys, stable hardware fingerprints, one key for up to 3 machines, idempotent activation / release, 14-day trial, audit receipts. `LicenseManager.onBind` can be wired to a server-side counter.
 
-Run: unzip, then double-click `一键装机.bat` / `bash 一键装机.sh`, or `node installer/velax-install.mjs --yes --key VXAIOS-...`. `--dry-run` probes and prints the plan without touching the device.
+Run: double-click `velax.space`, or `velax.space --yes --key VXAIOS-...`; `velax.space --dry-run` probes and prints the plan without touching the device. `.space` is Velax's own program suffix: register it once per user with `installer/tools/register_space.ps1` (no admin). On Linux/macOS run `node installer/velax-install.mjs`.
 
 Known limits: on-device fastboot flash, NVIDIA hardware validation and the `velax.space` bus registration endpoint are not yet deployed; offline HMAC keys are distributed with the client, so production retail should use server-side counting or asymmetric signatures.
 
