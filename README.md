@@ -23,7 +23,25 @@ Same protocol (`mop/3.0`), same `mop-kernel@3.5.0`, same OS 1.0.0 GSI build line
 
 **Boot self-check** — `velaxd --selftest` verifies the system manifest and the APK SHA-256: a consistent image returns `100 / CLEAN`; a tampered APK, a missing manifest or an altered manifest expectation returns `ATTENTION` (exit 1).
 
-**Test evidence** (2026-12-29): unit 69/69 (65 existing + 4 edition tests) · industrial x86 / RTX profiles allOk × 2 · four-profile simulation 19/19 × 4 · Android E2E 105/105 (China APK) · GSI image acceptance 15/15 (China, pre-edition build) · `velaxd --selftest` 4/4 as expected · International APK bundled kernel executed in a sandbox: boot ok, `OpenAI × RAV Endpoint Protection`, model `openai`, patrol `rav/1.0` CLEAN 100 · International GSI image verified: manifest `"edition":"us"`, APK SHA-256 inside the image equals the released International APK.
+**Test evidence** (2026-12-29): unit 77/77 (65 existing + 4 edition + 8 license tests) · industrial x86 / RTX profiles allOk × 2 · four-profile simulation 19/19 × 4 · Android E2E 105/105 (China APK) · GSI image acceptance 15/15 (China, pre-edition build) · `velaxd --selftest` 4/4 as expected · International APK bundled kernel executed in a sandbox: boot ok, `OpenAI × RAV Endpoint Protection`, model `openai`, patrol `rav/1.0` CLEAN 100 · International GSI image verified: manifest `"edition":"us"`, APK SHA-256 inside the image equals the released International APK.
+
+Installer tests: 7/7 (asset SHA alignment, three-terminal probe, 3-device limit across terminals, dry-run, RTX honest SIMULATED).
+
+## One-click installer (r3)
+
+`velax-install-1.6.0.zip` — one entry point for all three terminal classes, self-contained (Node.js 22+). Auto-detects the device, picks the right package, verifies SHA-256, then installs / flashes / attests and activates:
+
+| Terminal | What the installer does |
+|---|---|
+| **ARM64** | Downloads the 897 MB GSI; tries DSU first (no unlock, no data wipe), falls back to fastboot `vbmeta` + `system`; verifies `ro.velax.os` after reboot |
+| **X86** | Installs the 328 KB APK via adb / Waydroid and verifies `pm path` + `primaryCpuAbi` |
+| **RTX** | Collects `nvidia-smi` evidence and writes a signed TriSystemMesh descriptor; `ATTESTED` only with a real GPU, otherwise `SIMULATED` |
+
+GitHub Releases first, `dl.velax.space` fallback, SHA-256 + size enforced. Retail licensing lives in `mop-kernel/src/license.js`: HMAC-signed keys, stable hardware fingerprints, one key for up to 3 machines, idempotent activation / release, 14-day trial, audit receipts. `LicenseManager.onBind` can be wired to a server-side counter.
+
+Run: unzip, then double-click `一键装机.bat` / `bash 一键装机.sh`, or `node installer/velax-install.mjs --yes --key VXAIOS-...`. `--dry-run` probes and prints the plan without touching the device.
+
+Known limits: on-device fastboot flash, NVIDIA hardware validation and the `velax.space` bus registration endpoint are not yet deployed; offline HMAC keys are distributed with the client, so production retail should use server-side counting or asymmetric signatures.
 
 Full release notes: [VelaxAIOS 1.6.0 · OS 1.0.0](https://github.com/jahchiang-del/velax-space/releases/tag/v1.6.0)
 
