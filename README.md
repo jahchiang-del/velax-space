@@ -4,7 +4,7 @@ Independent AI operating system. **VelaxAIOS 1.6.0** ships as a flashable **ARM6
 
 ## VelaxAIOS 1.6.0 — two independent versions
 
-**Shared introduction (identical for both versions):** VelaxAIOS 1.6.0 is an independent AI operating system. It ships as a flashable ARM64 GSI (Android 15) and a universal APK, with a dual-core AI backbone, on-device inference, offline use and Android app compatibility. 14-day free trial; $49 retail key for 3 machines. Each version is published and verified on its own.
+**Shared introduction (identical for both versions):** VelaxAIOS 1.6.0 is an independent AI operating system. It ships as a flashable ARM64 GSI (Android 15) and a universal APK, with a dual-core AI backbone, on-device inference, offline use and Android app compatibility. After installation you can bind a cloud account for long-term memory (sync is off by default until you opt in), and a separate cloud account for digital assets that is uploaded automatically when a model-compute attack threshold is reached, followed by the 60-second data-protection countdown. Both app-zone and exe-zone sandboxes run inside the 360nm model security framework, with gCore scheduling and execution coupled to sCore review and patrol. 14-day free trial; $49 retail key for 3 machines. Each version is published and verified on its own.
 
 **Version identifiers** (only to tell the deliverables apart — not part of the introduction, not a comparison):
 
@@ -39,6 +39,13 @@ Still **dual-model**: each version carries its own backbone identifiers (see Ver
 
 Coverage: **most phones** (three ABIs; Treble GSI with DSU-first / no-unlock / no-wipe, or universal APK via adb/Waydroid), **computers** (Windows x86_64 native `velax.space`, Linux/macOS Node CLI, Waydroid), and **RTX** (`nvidia-smi` evidence into a signed TriSystemMesh descriptor). No real GPU means `SIMULATED`, never `ATTESTED`; NVIDIA hardware-in-the-loop is not deployed. See `node aimb/src/cli.mjs zones` and `neural-os/RFC-0001-neural-os.md` §13.
 
+### Dual cloud accounts, 360nm security framework, dual-core coupling
+
+- **Two separate cloud accounts** (`aimb/src/cloud.mjs`): after installation you enter a **long-term memory cloud account** — sync is **off by default** and only runs after explicit user opt-in (`setMemorySync(true, { userOptIn: true })`); a **separate digital-asset cloud account** stores digital assets. Accounts must have distinct ids, and credential references never store plaintext passwords or tokens.
+- **Threshold-triggered asset upload → apology notice → 60-second countdown**: when an attack reaches the model-compute threshold (`riskScore >= 0.86`, `estimateOnly`, never execution evidence), digital assets are automatically uploaded to the asset account. Only after the upload completes and its backup attestation is verifiable does the system show the exact notice `你的系统遭到攻击，且无法阻止达到阈值，为保全现有资产，权衡利弊后，指令自毁存储数据，数据已经备份至云，造成有限损失。抱歉！` and start a 60-second countdown. On expiry only the local data copy is zeroized (`local-data-copy-only`, recoverable from the verified cloud backup); `ABORT` is the only manual exit; hardware destruction is always forbidden. If the upload fails, no notice appears and no data is destroyed.
+- **360nm model security framework** (`aimb/src/zones.mjs`): both `app-zone` and `exe-zone` run inside `360nm-model-security-framework`, enforced by `sCore`; it is an OS-wide security framework, independent of version backbone identifiers.
+- **Dual-core division and coupling** (`aimb/src/coupling.mjs`): `gCore` schedules and executes (intent compilation, capability orchestration, driver synthesis), `sCore` reviews and patrols (outbound review, inbound patrol, risk gates, ledger audit, veto). Seven-stage handshake `INTENT → GCORE_COMPILE → ACP_CONTRACT → SCORE_REVIEW → DETERMINISTIC_EXEC → LEDGER_RECEIPT → SCORE_PATROL`, `intent-and-evidence-only` channel, `sCore` veto overrides any dispatch. Run `node aimb/src/cli.mjs cloud|coupling|zones`.
+
 ### Voice dialogue, official icon, 1.6 preserved
 
 The icon is the **official brand mark** (`installer/tools/velax-logo.svg` → `build_dist/Velax/velax.space.ico`, 6-size ICO): a white geometric star plus the `Velax.Space` wordmark on a dark rounded plate. The program suffix `.space` is **not** drawn on the artwork — it lives only in the file name, manifest and registry association.
@@ -71,7 +78,7 @@ Run: double-click `velax.space` (or `velax.space --voice`) for the voice dialogu
 
 Known limits: on-device fastboot flash, NVIDIA hardware validation and the `velax.space` bus registration endpoint are not yet deployed; offline HMAC keys are distributed with the client, so production retail should use server-side counting or asymmetric signatures.
 
-**Product acceptance**: `node installer/tools/product_acceptance.mjs` runs 47 checks in one pass — five test suites (156/156), three-terminal install (arm64 12/12, x86 5/5, rtx 2/2), voice + face/voiceprint verification, PE double-click entry, official icon and one-folder shell, identity/SHA256SUMS, online Release/site, panel, security invariants and timings — and writes `build_dist/产品验收报告-1.6.0-r13.md`. Any failure exits non-zero.
+**Product acceptance**: `node installer/tools/product_acceptance.mjs` runs 55 checks in one pass — five test suites (166/166), three-terminal install (arm64 12/12, x86 5/5, rtx 2/2), voice + face/voiceprint verification, PE double-click entry, official icon and one-folder shell, identity/SHA256SUMS, online Release/site, panel, security invariants, dual-cloud / 360nm / dual-core coupling and timings — and writes `build_dist/产品验收报告-1.6.0-r13.md`. Any failure exits non-zero.
 
 Full release notes: [VelaxAIOS 1.6.0 · OS 1.0.0](https://github.com/jahchiang-del/velax-space/releases/tag/v1.6.0)
 
@@ -99,7 +106,7 @@ See [Releases](https://github.com/jahchiang-del/velax-space/releases/tag/v1.6.0)
 - `VelaxAIOS-1.6.0-Global.apk` — US edition APK (three ABIs)
 - `vbmeta.img` / `vbmeta-global.img`, `SHA256SUMS.txt`
 
-The official site ([www.velax.space/downloads](https://www.velax.space/downloads/)) lists GitHub Releases as the primary source; `dl.velax.space` is the fallback edge mirror.
+GitHub Releases is the primary source for these artifacts; `dl.velax.space` is the fallback edge mirror. Verify SHA-256 before writing.
 
 ## Flash an ARM64 phone (VelaxAIOS GSI)
 
